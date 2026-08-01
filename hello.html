@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HELLO WORLD • Interactive Particle Experience</title>
-    <meta name="description" content="최신 프론트엔드 기술로 구현된 파티클 HELLO WORLD, 3D 캔버스 물리 엔진, 글래스모피즘, 웹 오디오 단일 페이지">
+    <meta name="description" content="최신 프론트엔드 기술로 구현된 글래스모피즘, 캔버스 파티클 폭발, 웹 오디오 지원 단일 페이지 Hello World">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,17 +148,15 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            pointer-events: none; /* Let clicks pass through empty spaces to canvas */
         }
 
         .glass-card {
-            pointer-events: auto; /* Enable clicks inside card elements */
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             backdrop-filter: blur(30px) saturate(190%);
             -webkit-backdrop-filter: blur(30px) saturate(190%);
             border-radius: 32px;
-            padding: 50px 40px;
+            padding: 55px 40px;
             width: 100%;
             text-align: center;
             box-shadow: 
@@ -197,7 +195,7 @@
             letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--secondary-glow);
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             transform: translateZ(30px);
             box-shadow: 0 4px 20px rgba(0,0,0,0.2);
         }
@@ -216,33 +214,47 @@
             100% { opacity: 1; }
         }
 
-        /* Title Area for Particle Text placeholder */
-        .hero-title-container {
-            height: 120px;
-            width: 100%;
-            margin-bottom: 15px;
+        /* Main Heading (100% VISIBLE & Single Line) */
+        .hero-title {
+            font-size: clamp(2.2rem, 7.5vw, 5.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
             transform: translateZ(50px);
             display: flex;
             justify-content: center;
-            align-items: center;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            gap: 0.2em;
+            max-width: 100%;
+            cursor: pointer;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, var(--primary-glow) 50%, var(--accent-glow) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineGradient 6s linear infinite;
             position: relative;
         }
 
-        .hero-title-hint {
-            position: absolute;
-            bottom: -5px;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
-            color: var(--secondary-glow);
-            opacity: 0.8;
-            font-weight: 500;
-            text-transform: uppercase;
-            animation: pulseHint 2s infinite ease-in-out;
+        @keyframes shineGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        @keyframes pulseHint {
-            0%, 100% { opacity: 0.5; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.05); }
+        .letter {
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s ease;
+        }
+
+        .letter:hover {
+            transform: translateY(-12px) scale(1.15) rotate(3deg);
+            -webkit-text-fill-color: var(--primary-glow);
+            text-shadow: 0 0 30px var(--primary-glow);
         }
 
         /* Subtitle */
@@ -320,7 +332,7 @@
 
         /* Floating Control Bar */
         .control-panel {
-            margin-top: 25px;
+            margin-top: 28px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(20px);
@@ -418,9 +430,6 @@
                 padding: 35px 20px;
                 border-radius: 24px;
             }
-            .hero-title-container {
-                height: 90px;
-            }
             .btn-group {
                 flex-direction: column;
                 width: 100%;
@@ -442,7 +451,7 @@
     <div class="glow-orb orb-1"></div>
     <div class="glow-orb orb-2"></div>
 
-    <!-- Main Full-Screen Canvas for Interactive Text Particles & Background Engine -->
+    <!-- Main Full-Screen Canvas for Dynamic Particles & Click Explosions -->
     <canvas id="particle-canvas"></canvas>
 
     <!-- Custom Cursor Rings -->
@@ -456,18 +465,18 @@
             <!-- Tech Badge -->
             <div class="tech-badge">
                 <span class="badge-dot"></span>
-                <span>Next-Gen Particle Engine</span>
+                <span>Interactive Particle & Cyber Decipher</span>
             </div>
 
-            <!-- Title Area Reserved for Text Particles -->
-            <div class="hero-title-container" id="title-box">
-                <span class="hero-title-hint">✨ 어디든 클릭하여 폭발 효과를 체험하세요 ✨</span>
-            </div>
+            <!-- Main Heading (100% Visually Crisp & Dynamic) -->
+            <h1 class="hero-title gradient-text" id="interactive-heading" title="클릭하면 글자 스크램블 디코딩과 파티클 폭발이 실행됩니다!">
+                HELLO WORLD
+            </h1>
 
             <!-- Subtitle -->
             <p class="hero-sub">
-                HTML5 Canvas 픽셀 샘플링으로 형성된 <span class="highlight-code">HELLO WORLD 파티클</span>.<br>
-                마우스 움직임에 반응하고 클릭 시 사방으로 폭발 후 원래 위치로 복원됩니다.
+                마우스를 <span class="highlight-code">HELLO WORLD</span> 위로 올리거나 클릭해보세요.<br>
+                화면 전체에 화려한 파티클 충격파 폭발과 오디오 반응 효과가 펼쳐집니다.
             </p>
 
             <!-- Interactive Action Buttons -->
@@ -476,9 +485,9 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                     파티클 대폭발!
                 </button>
-                <button class="btn btn-secondary" id="btn-info">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                    사운드/효과 안내
+                <button class="btn btn-secondary" id="btn-retrigger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    글자 다시 디코딩
                 </button>
             </div>
 
@@ -561,7 +570,7 @@
         });
 
         /* ==========================================
-           3. CANVAS PARTICLE ENGINE (TEXT & AMBIENT)
+           3. CANVAS INTERACTIVE PARTICLE ENGINE
            ========================================== */
         const canvas = document.getElementById('particle-canvas');
         const ctx = canvas.getContext('2d');
@@ -575,24 +584,23 @@
             accent: '#ff007f'
         };
 
-        // Arrays for particles
-        let textParticles = [];
         let ambientParticles = [];
-        let sparkParticles = [];
+        let explosionParticles = [];
 
-        /* --- Ambient Particle Class --- */
+        /* --- Ambient Network Particle Class --- */
         class AmbientParticle {
             constructor() {
                 this.x = Math.random() * canvasWidth;
                 this.y = Math.random() * canvasHeight;
                 this.size = Math.random() * 2 + 1;
-                this.vx = (Math.random() - 0.5) * 0.6;
-                this.vy = (Math.random() - 0.5) * 0.6;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = (Math.random() - 0.5) * 0.7;
+                this.density = (Math.random() * 20) + 1;
             }
 
             draw() {
                 ctx.fillStyle = themeColors.primary;
-                ctx.globalAlpha = 0.4;
+                ctx.globalAlpha = 0.6;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
@@ -600,87 +608,39 @@
             }
 
             update() {
-                this.x += this.vx;
-                this.y += this.vy;
+                // Repulsion near mouse cursor
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let maxDist = 130;
+
+                if (distance < maxDist) {
+                    let force = (maxDist - distance) / maxDist;
+                    this.x -= (dx / distance) * force * 5;
+                    this.y -= (dy / distance) * force * 5;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
                 if (this.x < 0 || this.x > canvasWidth) this.vx *= -1;
                 if (this.y < 0 || this.y > canvasHeight) this.vy *= -1;
             }
         }
 
-        /* --- Text Particle Class --- */
-        class TextParticle {
-            constructor(originX, originY) {
-                this.originX = originX;
-                this.originY = originY;
-                // Start directly at target location for 100% immediate legibility
-                this.x = originX;
-                this.y = originY;
-                this.vx = 0;
-                this.vy = 0;
-                this.radius = 1.6;
-                this.friction = 0.85;
-                this.ease = 0.12;
-                
-                // Color variation: 60% pure bright white for extreme sharpness, 40% theme primary/accent
-                const rand = Math.random();
-                if (rand > 0.4) {
-                    this.color = '#ffffff';
-                } else if (rand > 0.15) {
-                    this.color = themeColors.primary;
-                } else {
-                    this.color = themeColors.accent;
-                }
-            }
-
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            update() {
-                // Elastic force pulling particle back to home coordinate
-                let dxTarget = this.originX - this.x;
-                let dyTarget = this.originY - this.y;
-                
-                this.vx += dxTarget * this.ease;
-                this.vy += dyTarget * this.ease;
-                
-                this.vx *= this.friction;
-                this.vy *= this.friction;
-                
-                // Mouse repulsion on hover
-                let dxMouse = mouseX - this.x;
-                let dyMouse = mouseY - this.y;
-                let distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
-                let hoverRadius = 80;
-
-                if (distMouse < hoverRadius) {
-                    let force = (hoverRadius - distMouse) / hoverRadius;
-                    let angle = Math.atan2(dyMouse, dxMouse);
-                    this.vx -= Math.cos(angle) * force * 5;
-                    this.vy -= Math.sin(angle) * force * 5;
-                }
-
-                this.x += this.vx;
-                this.y += this.vy;
-            }
-        }
-
-        /* --- Click Spark Explosion Particle Class --- */
-        class SparkParticle {
+        /* --- Explosion Burst Particle Class --- */
+        class BurstParticle {
             constructor(x, y) {
                 this.x = x;
                 this.y = y;
                 let angle = Math.random() * Math.PI * 2;
-                let speed = Math.random() * 12 + 3;
+                let speed = Math.random() * 14 + 3;
                 this.vx = Math.cos(angle) * speed;
                 this.vy = Math.sin(angle) * speed;
-                this.radius = Math.random() * 2.5 + 1;
+                this.radius = Math.random() * 3 + 1.5;
                 this.alpha = 1.0;
-                this.decay = Math.random() * 0.03 + 0.02;
-                this.color = Math.random() > 0.5 ? themeColors.primary : themeColors.accent;
+                this.decay = Math.random() * 0.025 + 0.015;
+                this.color = Math.random() > 0.4 ? themeColors.primary : themeColors.accent;
             }
 
             draw() {
@@ -688,7 +648,7 @@
                 ctx.globalAlpha = this.alpha;
                 ctx.fillStyle = this.color;
                 ctx.shadowColor = this.color;
-                ctx.shadowBlur = 10;
+                ctx.shadowBlur = 12;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
                 ctx.fill();
@@ -698,151 +658,161 @@
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
-                this.vx *= 0.95;
-                this.vy *= 0.95;
+                this.vx *= 0.94;
+                this.vy *= 0.94;
                 this.alpha -= this.decay;
-            }
-        }
-
-        /* --- Pixel Sampling to generate HELLO WORLD Particles --- */
-        function createTextParticles() {
-            textParticles = [];
-            const offscreen = document.createElement('canvas');
-            const offCtx = offscreen.getContext('2d');
-
-            const titleBox = document.getElementById('title-box');
-            const rect = titleBox.getBoundingClientRect();
-
-            // Set offscreen dimensions
-            const offWidth = rect.width;
-            const offHeight = rect.height;
-            if (offWidth === 0 || offHeight === 0) return;
-            
-            offscreen.width = offWidth;
-            offscreen.height = offHeight;
-
-            // Determine font size to fill single line comfortably
-            let fontSize = Math.min(offWidth / 7.2, 82);
-            offCtx.font = `900 ${fontSize}px 'Outfit', -apple-system, sans-serif`;
-            offCtx.textAlign = 'center';
-            offCtx.textBaseline = 'middle';
-            offCtx.fillStyle = '#ffffff';
-
-            offCtx.fillText("HELLO WORLD", offWidth / 2, offHeight / 2);
-
-            const imgData = offCtx.getImageData(0, 0, offWidth, offHeight);
-            const data = imgData.data;
-
-            // Step = 2 for dense, crisp high-definition particle text
-            const step = 2;
-
-            for (let y = 0; y < offHeight; y += step) {
-                for (let x = 0; x < offWidth; x += step) {
-                    const alphaIndex = (y * offWidth + x) * 4 + 3;
-                    if (data[alphaIndex] > 140) {
-                        let canvasX = rect.left + x;
-                        let canvasY = rect.top + y;
-                        textParticles.push(new TextParticle(canvasX, canvasY));
-                    }
-                }
             }
         }
 
         function initAmbientParticles() {
             ambientParticles = [];
-            const count = Math.floor((canvasWidth * canvasHeight) / 12000);
+            const count = Math.floor((canvasWidth * canvasHeight) / 10000);
             for (let i = 0; i < count; i++) {
                 ambientParticles.push(new AmbientParticle());
             }
         }
 
-        /* --- Click Explosion Trigger --- */
-        function triggerExplosion(clickX, clickY, forceMagnitude = 25) {
-            // Apply radial impulse vector to all text particles
-            textParticles.forEach(p => {
-                let dx = p.x - clickX;
-                let dy = p.y - clickY;
-                let dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist === 0) dist = 1;
-                
-                // Blast wave attenuation with distance
-                let maxBlastDist = 350;
-                if (dist < maxBlastDist) {
-                    let force = ((maxBlastDist - dist) / maxBlastDist) * forceMagnitude;
-                    let angle = Math.atan2(dy, dx);
-                    p.vx += Math.cos(angle) * force + (Math.random() - 0.5) * 10;
-                    p.vy += Math.sin(angle) * force + (Math.random() - 0.5) * 10;
+        function connectParticles() {
+            const maxDistance = 120;
+            for (let a = 0; a < ambientParticles.length; a++) {
+                for (let b = a + 1; b < ambientParticles.length; b++) {
+                    let dx = ambientParticles[a].x - ambientParticles[b].x;
+                    let dy = ambientParticles[a].y - ambientParticles[b].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < maxDistance) {
+                        let opacity = (1 - dist / maxDistance) * 0.3;
+                        ctx.strokeStyle = themeColors.primary;
+                        ctx.globalAlpha = opacity;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(ambientParticles[a].x, ambientParticles[a].y);
+                        ctx.lineTo(ambientParticles[b].x, ambientParticles[b].y);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1.0;
+                    }
                 }
-            });
-
-            // Spawn visual sparks
-            for (let i = 0; i < 35; i++) {
-                sparkParticles.push(new SparkParticle(clickX, clickY));
             }
+        }
 
-            // Play audio explosion chord
+        /* --- Click Explosion Particle Burst Trigger --- */
+        function triggerParticleBurst(clickX, clickY, particleCount = 45) {
+            for (let i = 0; i < particleCount; i++) {
+                explosionParticles.push(new BurstParticle(clickX, clickY));
+            }
             playExplosionChord();
         }
 
-        // Global Mouse Click Explosion Event
+        // Click listener on canvas and window
         window.addEventListener('click', (e) => {
-            // Avoid triggering when clicking control buttons (let button events handle themselves)
             if (e.target.closest('.control-panel') || e.target.closest('.btn-group')) return;
-            triggerExplosion(e.clientX, e.clientY, 30);
+            triggerParticleBurst(e.clientX, e.clientY, 50);
         });
 
         document.getElementById('btn-explode').addEventListener('click', (e) => {
             e.stopPropagation();
-            const rect = document.getElementById('title-box').getBoundingClientRect();
-            triggerExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2, 45);
+            const heading = document.getElementById('interactive-heading');
+            const rect = heading.getBoundingClientRect();
+            triggerParticleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 70);
             showToast('💥 파티클 대폭발!');
         });
 
-        /* --- Main Animation Loop --- */
+        /* --- Main Canvas Render Loop --- */
         function animate() {
             ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-            // 1. Draw Ambient Particles
+            // 1. Update and Draw Ambient Particles
             for (let i = 0; i < ambientParticles.length; i++) {
                 ambientParticles[i].update();
                 ambientParticles[i].draw();
             }
+            connectParticles();
 
-            // 2. Draw & Update Text Particles forming "HELLO WORLD"
-            for (let i = 0; i < textParticles.length; i++) {
-                textParticles[i].update();
-                textParticles[i].draw();
-            }
-
-            // 3. Draw & Update Sparks
-            for (let i = sparkParticles.length - 1; i >= 0; i--) {
-                sparkParticles[i].update();
-                sparkParticles[i].draw();
-                if (sparkParticles[i].alpha <= 0) {
-                    sparkParticles.splice(i, 1);
+            // 2. Update and Draw Explosion Burst Particles
+            for (let i = explosionParticles.length - 1; i >= 0; i--) {
+                explosionParticles[i].update();
+                explosionParticles[i].draw();
+                if (explosionParticles[i].alpha <= 0) {
+                    explosionParticles.splice(i, 1);
                 }
             }
 
             requestAnimationFrame(animate);
         }
 
-        // Handle Resize
         window.addEventListener('resize', () => {
             canvasWidth = canvas.width = window.innerWidth;
             canvasHeight = canvas.height = window.innerHeight;
-            createTextParticles();
             initAmbientParticles();
         });
 
-        // Initialize Engine
-        setTimeout(() => {
-            createTextParticles();
-            initAmbientParticles();
-            animate();
-        }, 100);
+        initAmbientParticles();
+        animate();
 
         /* ==========================================
-           4. WEB AUDIO SYNTHESIZER (SYNTH & EXPLOSION)
+           4. CYBER DECIPHER & LETTER ANIMATION
+           ========================================== */
+        const heading = document.getElementById('interactive-heading');
+        const targetText = "HELLO WORLD";
+        const chars = "!<>-_\\/[]{}—=+*^?#________";
+        let animationInterval = null;
+
+        function buildLettersHTML(text) {
+            heading.innerHTML = text.split('').map((char) => {
+                if (char === ' ') return '&nbsp;';
+                return `<span class="letter">${char}</span>`;
+            }).join('');
+
+            // Sound feedback on letter hover
+            document.querySelectorAll('.letter').forEach((el, idx) => {
+                el.addEventListener('mouseenter', (e) => {
+                    playAudioNote(320 + idx * 75);
+                    const rect = el.getBoundingClientRect();
+                    triggerParticleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+                });
+            });
+        }
+
+        function scrambleText() {
+            let iteration = 0;
+            clearInterval(animationInterval);
+
+            animationInterval = setInterval(() => {
+                const scrambled = targetText.split('').map((char, index) => {
+                    if (char === ' ') return ' ';
+                    if (index < iteration) {
+                        return targetText[index];
+                    }
+                    return chars[Math.floor(Math.random() * chars.length)];
+                }).join('');
+
+                buildLettersHTML(scrambled);
+
+                if (iteration >= targetText.length) {
+                    clearInterval(animationInterval);
+                    buildLettersHTML(targetText);
+                }
+
+                iteration += 1 / 3;
+            }, 30);
+        }
+
+        // Initial Trigger
+        scrambleText();
+        heading.addEventListener('click', (e) => {
+            scrambleText();
+            triggerParticleBurst(e.clientX, e.clientY, 40);
+        });
+        document.getElementById('btn-retrigger').addEventListener('click', (e) => {
+            e.stopPropagation();
+            scrambleText();
+            const rect = heading.getBoundingClientRect();
+            triggerParticleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 50);
+            showToast('🔤 글자 다시 디코딩 중...');
+        });
+
+        /* ==========================================
+           5. WEB AUDIO SYNTHESIZER
            ========================================== */
         let audioCtx = null;
         let isAudioMuted = true;
@@ -882,14 +852,14 @@
 
         function playExplosionChord() {
             if (isAudioMuted || !audioCtx) return;
-            const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+            const notes = [261.63, 329.63, 392.00, 523.25];
             notes.forEach((freq, idx) => {
-                setTimeout(() => playAudioNote(freq), idx * 40);
+                setTimeout(() => playAudioNote(freq), idx * 45);
             });
         }
 
         /* ==========================================
-           5. THEME SWITCHER
+           6. THEME SWITCHER
            ========================================== */
         const themeDots = document.querySelectorAll('.theme-dot');
         const themesMap = {
@@ -912,14 +882,13 @@
                 }
 
                 themeColors = themesMap[theme];
-                createTextParticles();
                 playExplosionChord();
                 showToast(`테마 변경: ${dot.title}`);
             });
         });
 
         /* ==========================================
-           6. TOAST & BUTTON ACTIONS
+           7. TOAST & BUTTON ACTIONS
            ========================================== */
         const toast = document.getElementById('toast');
         let toastTimeout = null;
@@ -932,12 +901,6 @@
                 toast.classList.remove('show');
             }, 2500);
         }
-
-        document.getElementById('btn-info').addEventListener('click', (e) => {
-            e.stopPropagation();
-            showToast('화면 아무 곳이나 마우스로 클릭하면 파티클 폭발 효과가 일어납니다!');
-            playAudioNote(440);
-        });
 
         document.querySelectorAll('.btn').forEach(btn => {
             btn.addEventListener('mouseenter', () => playAudioNote(350));
