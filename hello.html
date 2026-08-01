@@ -612,32 +612,35 @@
             constructor(originX, originY) {
                 this.originX = originX;
                 this.originY = originY;
-                // Start with random scatter animation on initial load
-                this.x = originX + (Math.random() - 0.5) * 300;
-                this.y = originY + (Math.random() - 0.5) * 300;
-                this.vx = (Math.random() - 0.5) * 4;
-                this.vy = (Math.random() - 0.5) * 4;
-                this.radius = Math.random() * 1.6 + 1.2;
-                this.friction = 0.88;
-                this.ease = 0.08;
-                // Color variation along gradient
-                this.colorRatio = Math.random();
+                // Start directly at target location for 100% immediate legibility
+                this.x = originX;
+                this.y = originY;
+                this.vx = 0;
+                this.vy = 0;
+                this.radius = 1.6;
+                this.friction = 0.85;
+                this.ease = 0.12;
+                
+                // Color variation: 60% pure bright white for extreme sharpness, 40% theme primary/accent
+                const rand = Math.random();
+                if (rand > 0.4) {
+                    this.color = '#ffffff';
+                } else if (rand > 0.15) {
+                    this.color = themeColors.primary;
+                } else {
+                    this.color = themeColors.accent;
+                }
             }
 
             draw() {
+                ctx.fillStyle = this.color;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                
-                // Color interpolation based on theme
-                ctx.fillStyle = this.colorRatio > 0.5 ? themeColors.primary : themeColors.accent;
-                ctx.shadowColor = themeColors.primary;
-                ctx.shadowBlur = 8;
                 ctx.fill();
-                ctx.shadowBlur = 0; // reset
             }
 
             update() {
-                // Elastic force to target position
+                // Elastic force pulling particle back to home coordinate
                 let dxTarget = this.originX - this.x;
                 let dyTarget = this.originY - this.y;
                 
@@ -651,13 +654,13 @@
                 let dxMouse = mouseX - this.x;
                 let dyMouse = mouseY - this.y;
                 let distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
-                let hoverRadius = 90;
+                let hoverRadius = 80;
 
                 if (distMouse < hoverRadius) {
                     let force = (hoverRadius - distMouse) / hoverRadius;
                     let angle = Math.atan2(dyMouse, dxMouse);
-                    this.vx -= Math.cos(angle) * force * 6;
-                    this.vy -= Math.sin(angle) * force * 6;
+                    this.vx -= Math.cos(angle) * force * 5;
+                    this.vy -= Math.sin(angle) * force * 5;
                 }
 
                 this.x += this.vx;
@@ -671,13 +674,13 @@
                 this.x = x;
                 this.y = y;
                 let angle = Math.random() * Math.PI * 2;
-                let speed = Math.random() * 10 + 2;
+                let speed = Math.random() * 12 + 3;
                 this.vx = Math.cos(angle) * speed;
                 this.vy = Math.sin(angle) * speed;
                 this.radius = Math.random() * 2.5 + 1;
                 this.alpha = 1.0;
                 this.decay = Math.random() * 0.03 + 0.02;
-                this.color = Math.random() > 0.5 ? themeColors.primary : themeColors.secondary;
+                this.color = Math.random() > 0.5 ? themeColors.primary : themeColors.accent;
             }
 
             draw() {
@@ -685,7 +688,7 @@
                 ctx.globalAlpha = this.alpha;
                 ctx.fillStyle = this.color;
                 ctx.shadowColor = this.color;
-                ctx.shadowBlur = 12;
+                ctx.shadowBlur = 10;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
                 ctx.fill();
@@ -713,12 +716,14 @@
             // Set offscreen dimensions
             const offWidth = rect.width;
             const offHeight = rect.height;
+            if (offWidth === 0 || offHeight === 0) return;
+            
             offscreen.width = offWidth;
             offscreen.height = offHeight;
 
-            // Determine font size to fit single line comfortably
-            let fontSize = Math.min(offWidth / 7.5, 76);
-            offCtx.font = `900 ${fontSize}px 'Outfit', sans-serif`;
+            // Determine font size to fill single line comfortably
+            let fontSize = Math.min(offWidth / 7.2, 82);
+            offCtx.font = `900 ${fontSize}px 'Outfit', -apple-system, sans-serif`;
             offCtx.textAlign = 'center';
             offCtx.textBaseline = 'middle';
             offCtx.fillStyle = '#ffffff';
@@ -728,14 +733,13 @@
             const imgData = offCtx.getImageData(0, 0, offWidth, offHeight);
             const data = imgData.data;
 
-            // Density step (higher resolution = smaller step)
-            const step = Math.max(3, Math.floor(fontSize / 22));
+            // Step = 2 for dense, crisp high-definition particle text
+            const step = 2;
 
             for (let y = 0; y < offHeight; y += step) {
                 for (let x = 0; x < offWidth; x += step) {
                     const alphaIndex = (y * offWidth + x) * 4 + 3;
-                    if (data[alphaIndex] > 128) {
-                        // Map offscreen coordinate to main canvas space
+                    if (data[alphaIndex] > 140) {
                         let canvasX = rect.left + x;
                         let canvasY = rect.top + y;
                         textParticles.push(new TextParticle(canvasX, canvasY));
@@ -908,6 +912,7 @@
                 }
 
                 themeColors = themesMap[theme];
+                createTextParticles();
                 playExplosionChord();
                 showToast(`테마 변경: ${dot.title}`);
             });
