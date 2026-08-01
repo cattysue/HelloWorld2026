@@ -1,0 +1,16 @@
+# Operating System Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.stackdump
+
+# Editor & IDE Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Antigravity Scratch & Temp Files
+scratch/
+*.tmp
+*.log
