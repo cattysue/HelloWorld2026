@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELLO WORLD • Modern Front-End Experience</title>
+    <meta name="description" content="최신 프론트엔드 기술로 구현된 인터랙티브 3D 캔버스, 글래스모피즘, 웹 오디오 지원 단일 페이지 Hello World">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Theme 1: Cyber Neon (Default) */
+            --bg-color: #070913;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --primary-glow: #00f2fe;
+            --secondary-glow: #4facfe;
+            --accent-glow: #ff007f;
+            --text-main: #ffffff;
+            --text-sub: rgba(255, 255, 255, 0.7);
+            --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-code: 'Space Grotesk', monospace;
+        }
+
+        [data-theme="emerald"] {
+            --bg-color: #03140e;
+            --primary-glow: #00f260;
+            --secondary-glow: #0575e6;
+            --accent-glow: #00ffcc;
+        }
+
+        [data-theme="sunset"] {
+            --bg-color: #14080e;
+            --primary-glow: #ff0844;
+            --secondary-glow: #ffb199;
+            --accent-glow: #ffcb43;
+        }
+
+        [data-theme="vaporwave"] {
+            --bg-color: #0f021a;
+            --primary-glow: #f72585;
+            --secondary-glow: #7209b7;
+            --accent-glow: #4cc9f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            transition: background-color 0.8s ease;
+        }
+
+        /* Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Custom Dynamic Cursor */
+        .cursor-dot, .cursor-outline {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease, transform 0.15s ease-out;
+            z-index: 9999;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-glow);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid var(--secondary-glow);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        /* Ambient Glow Orbs */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 1;
+            animation: pulseOrb 8s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary-glow);
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb-2 {
+            width: 600px;
+            height: 600px;
+            background: var(--accent-glow);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: -4s;
+        }
+
+        @keyframes pulseOrb {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+            100% { transform: scale(1.2) translate(50px, 30px); opacity: 0.6; }
+        }
+
+        /* Main Container & 3D Glass Card */
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            border-radius: 32px;
+            padding: 60px 40px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 40px rgba(0, 242, 254, 0.1);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 60%);
+            pointer-events: none;
+            transform: translateZ(0);
+        }
+
+        /* Badge */
+        .tech-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--secondary-glow);
+            margin-bottom: 24px;
+            transform: translateZ(30px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-glow);
+            box-shadow: 0 0 10px var(--primary-glow);
+            animation: blink 1.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Heading */
+        .hero-title {
+            font-size: clamp(2rem, 7vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            transform: translateZ(50px);
+            display: flex;
+            justify-content: center;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            gap: 0.25em;
+            max-width: 100%;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, var(--primary-glow) 50%, var(--accent-glow) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineGradient 6s linear infinite;
+            cursor: pointer;
+            position: relative;
+        }
+
+        @keyframes shineGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .letter {
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s ease;
+        }
+
+        .letter:hover {
+            transform: translateY(-12px) scale(1.15) rotate(3deg);
+            -webkit-text-fill-color: var(--primary-glow);
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        /* Subtitle */
+        .hero-sub {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-sub);
+            max-width: 600px;
+            margin: 0 auto 36px auto;
+            line-height: 1.6;
+            font-weight: 300;
+            transform: translateZ(35px);
+        }
+
+        .highlight-code {
+            font-family: var(--font-code);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 8px;
+            border-radius: 6px;
+            color: var(--primary-glow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Interactive Buttons */
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            transform: translateZ(40px);
+        }
+
+        .btn {
+            position: relative;
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
+            color: #000;
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Floating Control Bar */
+        .control-panel {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transform: translateZ(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-label {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .theme-select {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .theme-dot:hover {
+            transform: scale(1.2);
+        }
+
+        .theme-dot.active {
+            border-color: #fff;
+            transform: scale(1.15);
+        }
+
+        .dot-cyber { background: linear-gradient(135deg, #00f2fe, #ff007f); }
+        .dot-emerald { background: linear-gradient(135deg, #00f260, #0575e6); }
+        .dot-sunset { background: linear-gradient(135deg, #ff0844, #ffcb43); }
+        .dot-vaporwave { background: linear-gradient(135deg, #f72585, #4cc9f0); }
+
+        .audio-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        .audio-toggle:hover {
+            color: var(--primary-glow);
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--primary-glow);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.3);
+            backdrop-filter: blur(15px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 600px) {
+            .glass-card {
+                padding: 40px 20px;
+                border-radius: 24px;
+            }
+            .btn-group {
+                flex-direction: column;
+                width: 100%;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .control-panel {
+                border-radius: 20px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glowing Orbs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- Canvas for Dynamic Interactive Particle Engine -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Custom Cursor Rings -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Main Content wrapper -->
+    <div class="main-wrapper">
+        <div class="glass-card" id="card">
+            
+            <!-- Tech Badge -->
+            <div class="tech-badge">
+                <span class="badge-dot"></span>
+                <span>Next-Gen Web Technology</span>
+            </div>
+
+            <!-- Hero Title -->
+            <h1 class="hero-title gradient-text" id="interactive-heading" title="클릭해서 글자 스크램블 효과를 감상하세요!">
+                <!-- JS will split letters dynamically -->
+                HELLO WORLD
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="hero-sub">
+                HTML5 Canvas • CSS Glassmorphism • Web Audio API • 3D Physics Tilt가 적용된 
+                <span class="highlight-code">단일 파일</span> 프리미엄 인터랙티브 웹 앱
+            </p>
+
+            <!-- Interactive Action Buttons -->
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btn-retrigger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    다시 디코딩하기
+                </button>
+                <button class="btn btn-secondary" id="btn-copy">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    소리/효과 안내
+                </button>
+            </div>
+
+            <!-- Control Bar -->
+            <div class="control-panel">
+                <span class="control-label">테마</span>
+                <div class="theme-select">
+                    <div class="theme-dot dot-cyber active" data-theme="cyber" title="Cyber Neon"></div>
+                    <div class="theme-dot dot-emerald" data-theme="emerald" title="Emerald Aurora"></div>
+                    <div class="theme-dot dot-sunset" data-theme="sunset" title="Sunset Gold"></div>
+                    <div class="theme-dot dot-vaporwave" data-theme="vaporwave" title="Vaporwave Synth"></div>
+                </div>
+
+                <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.15);"></div>
+
+                <span class="control-label">오디오 효과</span>
+                <button class="audio-toggle" id="audio-toggle" title="사운드 온/오프">
+                    <span id="audio-icon">🔇</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">메시지가 여기에 표시됩니다</div>
+
+    <script>
+        /* ==========================================
+           1. CUSTOM CURSOR & SMOOTH TRAIL
+           ========================================== */
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let outlineX = mouseX;
+        let outlineY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            cursorDot.style.opacity = '1';
+            cursorOutline.style.opacity = '1';
+
+            cursorDot.style.left = `${mouseX}px`;
+            cursorDot.style.top = `${mouseY}px`;
+        });
+
+        function animateCursor() {
+            outlineX += (mouseX - outlineX) * 0.15;
+            outlineY += (mouseY - outlineY) * 0.15;
+
+            cursorOutline.style.left = `${outlineX}px`;
+            cursorOutline.style.top = `${outlineY}px`;
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        /* ==========================================
+           2. 3D CARD TILT EFFECT
+           ========================================== */
+        const card = document.getElementById('card');
+
+        window.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenterX = rect.left + rect.width / 2;
+            const cardCenterY = rect.top + rect.height / 2;
+
+            const angleX = (e.clientY - cardCenterY) / 25;
+            const angleY = (cardCenterX - e.clientX) / 25;
+
+            card.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg)`;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        /* ==========================================
+           3. INTERACTIVE PARTICLE CANVAS ENGINE
+           ========================================== */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        let canvasWidth = canvas.width = window.innerWidth;
+        let canvasHeight = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvasWidth = canvas.width = window.innerWidth;
+            canvasHeight = canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        let particleColor = '#00f2fe';
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvasWidth;
+                this.y = Math.random() * canvasHeight;
+                this.size = Math.random() * 2 + 1;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
+                this.density = (Math.random() * 20) + 1;
+            }
+
+            draw() {
+                ctx.fillStyle = particleColor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                // Mouse interaction physics
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = 120;
+                let force = (maxDistance - distance) / maxDistance;
+
+                if (distance < maxDistance) {
+                    this.x -= forceDirectionX * force * this.density * 0.4;
+                    this.y -= forceDirectionY * force * this.density * 0.4;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                }
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > canvasWidth) this.vx *= -1;
+                if (this.y < 0 || this.y > canvasHeight) this.vy *= -1;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const numberOfParticles = Math.floor((canvasWidth * canvasHeight) / 9000);
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            const maxConnectDistance = 110;
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxConnectDistance) {
+                        let opacity = 1 - (distance / maxConnectDistance);
+                        ctx.strokeStyle = particleColor;
+                        ctx.globalAlpha = opacity * 0.25;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1;
+                    }
+                }
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+            connectParticles();
+            requestAnimationFrame(animateCanvas);
+        }
+
+        initParticles();
+        animateCanvas();
+
+        /* ==========================================
+           4. CYBER DECIPHER & LETTER ANIMATION
+           ========================================== */
+        const heading = document.getElementById('interactive-heading');
+        const targetText = "HELLO WORLD";
+        const chars = "!<>-_\\/[]{}—=+*^?#________";
+        let animationInterval = null;
+
+        function buildLettersHTML(text) {
+            heading.innerHTML = text.split('').map((char) => {
+                if (char === ' ') return '&nbsp;';
+                return `<span class="letter">${char}</span>`;
+            }).join('');
+
+            // Re-attach audio sound on letter hover
+            document.querySelectorAll('.letter').forEach((el, idx) => {
+                el.addEventListener('mouseenter', () => playAudioNote(300 + idx * 80));
+            });
+        }
+
+        function scrambleText() {
+            let iteration = 0;
+            clearInterval(animationInterval);
+
+            animationInterval = setInterval(() => {
+                const scrambled = targetText.split('').map((char, index) => {
+                    if (char === ' ') return ' ';
+                    if (index < iteration) {
+                        return targetText[index];
+                    }
+                    return chars[Math.floor(Math.random() * chars.length)];
+                }).join('');
+
+                buildLettersHTML(scrambled);
+
+                if (iteration >= targetText.length) {
+                    clearInterval(animationInterval);
+                    buildLettersHTML(targetText);
+                }
+
+                iteration += 1 / 3;
+            }, 30);
+        }
+
+        // Initial Trigger
+        scrambleText();
+        heading.addEventListener('click', scrambleText);
+        document.getElementById('btn-retrigger').addEventListener('click', scrambleText);
+
+        /* ==========================================
+           5. WEB AUDIO SYNTHESIZER (SYNTH SOUNDS)
+           ========================================== */
+        let audioCtx = null;
+        let isAudioMuted = true;
+
+        const audioToggleBtn = document.getElementById('audio-toggle');
+        const audioIcon = document.getElementById('audio-icon');
+
+        audioToggleBtn.addEventListener('click', () => {
+            isAudioMuted = !isAudioMuted;
+            if (!isAudioMuted && !audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            audioIcon.textContent = isAudioMuted ? '🔇' : '🔊';
+            showToast(isAudioMuted ? '오디오 효과 끔' : '오디오 효과 켬 🎵');
+            if (!isAudioMuted) playAudioNote(523.25); // C5 note confirm
+        });
+
+        function playAudioNote(freq = 440) {
+            if (isAudioMuted || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch (e) {
+                // Ignore audio context autoplay restrictions
+            }
+        }
+
+        /* ==========================================
+           6. THEME SWITCHER
+           ========================================== */
+        const themeDots = document.querySelectorAll('.theme-dot');
+        const themeColors = {
+            cyber: '#00f2fe',
+            emerald: '#00f260',
+            sunset: '#ff0844',
+            vaporwave: '#f72585'
+        };
+
+        themeDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                themeDots.forEach(d => d.classList.remove('active'));
+                dot.classList.add('active');
+
+                const theme = dot.dataset.theme;
+                if (theme === 'cyber') {
+                    document.documentElement.removeAttribute('data-theme');
+                } else {
+                    document.documentElement.setAttribute('data-theme', theme);
+                }
+
+                particleColor = themeColors[theme];
+                playAudioNote(659.25); // E5 note on theme change
+                showToast(`테마 변경: ${dot.title}`);
+            });
+        });
+
+        /* ==========================================
+           7. TOAST & BUTTON ACTIONS
+           ========================================== */
+        const toast = document.getElementById('toast');
+        let toastTimeout = null;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        document.getElementById('btn-copy').addEventListener('click', () => {
+            showToast('마우스를 글자 위로 올려 사운드와 애니메이션을 느껴보세요!');
+            playAudioNote(440);
+        });
+
+        // Add subtle sound to buttons
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => playAudioNote(350));
+        });
+    </script>
+</body>
+</html>
